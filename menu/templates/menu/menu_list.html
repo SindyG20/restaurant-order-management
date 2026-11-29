@@ -15,7 +15,12 @@
                 <p>{{ item.description }}</p>
                 <p>R{{ item.price }}</p>
                 <p>{{ item.get_item_type_display }}</p>
-            </div>
+
+                <form method="POST" action="{% url 'add_to_cart' item.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Add to Cart</button>
+                </form>
+           </div>
             <hr>
         {% endfor %}
     {% else %}
