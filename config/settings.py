@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'orders',
     'menu',
     'payments',
+    'accounts',
 ]
 
 MIDDLEWARE = [
