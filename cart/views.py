@@ -55,3 +55,25 @@ def add_to_cart(request, item_id):
     request.session["cart"] = cart
 
     return redirect("cart_detail")
+
+@require_POST
+def update_cart(request, item_id):
+    item = get_object_or_404(
+        MenuItem,
+        id=item_id
+    )
+
+    cart = request.session.get("cart", {})
+
+    item_id = str(item.id)
+
+    quantity = int(request.POST.get("quantity", 1))
+
+    if quantity > 0 and item.is_available:
+        cart[item_id] = quantity
+    else:
+        cart.pop(item_id, None)
+
+    request.session["cart"] = cart
+
+    return redirect("cart_detail")

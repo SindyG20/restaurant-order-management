@@ -16,7 +16,28 @@
 
                 <p>Price: R{{ cart_item.item.price }}</p>
 
-                <p>Quantity: {{ cart_item.quantity }}</p>
+                <form method="POST" action="{% url 'update_cart' cart_item.item.id %}">
+                     {% csrf_token %}
+
+                    <label for="quantity-{{ cart_item.item.id }}">Quantity:</label>
+
+                    <input
+                        type="number"
+                        id="quantity-{{ cart_item.item.id }}"
+                        name="quantity"
+                        value="{{ cart_item.quantity }}"
+                        min="0"
+                        required
+          >
+
+                    <button type="submit">Update Quantity</button>
+                </form>
+
+                <form method="POST" action="{% url 'update_cart' cart_item.item.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="0">
+                    <button type="submit">Remove Item</button>
+                </form>
 
                 <p>Subtotal: R{{ cart_item.subtotal }}</p>
             </div>
