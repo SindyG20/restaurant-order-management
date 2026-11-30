@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Staff Dashboard</title>
+</head>
+<body>
+
+    <h1>Restaurant Staff Dashboard</h1>
+
+    <h2>Incoming Orders</h2>
+
+    {% for order in orders %}
+
+        <div>
+            <h3>Order: {{ order.order_number }}</h3>
+
+            <p>Customer: {{ order.customer.first_name }} {{ order.customer.last_name }}</p>
+
+            <p>Order Status: {{ order.order_status }}</p>
+
+            <p>Payment Status: {{ order.payment_status }}</p>
+
+            <p>Products:</p>
+
+            <ul>
+                {% for item in order.items.all %}
+                    <li>
+                        {{ item.quantity }} x {{ item.menu_item.name }}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <hr>
+        </div>
+
+    {% empty %}
+
+        <p>No orders have been received yet.</p>
+
+    {% endfor %}
+
+</body>
+</html>

@@ -23,4 +23,5 @@ urlpatterns = [
     path("menu/", include("menu.urls")),
     path("cart/", include("cart.urls")),
     path("checkout/", include("checkout.urls")),
+    path("staff/", include("staff.urls")),
 ]

@@ -1,10 +1,10 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import Group
-from .forms import CustomerRegistrationForm
-from django.contrib.auth import login
-from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, logout
+from django.contrib.auth.forms import AuthenticationForm
 from django.utils.http import url_has_allowed_host_and_scheme
+
+from .forms import CustomerRegistrationForm
 
 
 def customer_logout(request):
@@ -48,11 +48,17 @@ def customer_login(request):
             )
 
             if next_url and url_has_allowed_host_and_scheme(
-                next_url,
-                allowed_hosts={request.get_host()},
-                require_https=request.is_secure()
+               next_url,
+               allowed_hosts={request.get_host()},
+               require_https=request.is_secure()
             ):
-                return redirect(next_url)
+               return redirect(next_url)
+
+            if user.groups.filter(name="Owner").exists():
+               return redirect("owner_dashboard")
+
+            if user.groups.filter(name="Online Staff").exists():
+               return redirect("staff_dashboard")
 
             return redirect("menu_list")
 
