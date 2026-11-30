@@ -15,11 +15,52 @@
         <div>
             <h3>Order: {{ order.order_number }}</h3>
 
-            <p>Customer: {{ order.customer.first_name }} {{ order.customer.last_name }}</p>
+            <p>Order Date: {{ order.created_at|date:"d M Y" }}</p>
+            <p>Order Time: {{ order.created_at|date:"H:i" }}</p>
 
+            <p>Customer: {{ order.customer.first_name }} {{ order.customer.last_name }}</p>
+            <p>Total Amount: ${{ order.total_amount|floatformat:2 }}</p>
             <p>Order Status: {{ order.order_status }}</p>
+            <form method="POST" action="{% url 'update_order_status' order.id %}">
+                {% csrf_token %}
+
+                <label for="order_status_{{ order.id }}">Update Status:</label>
+
+                <select name="order_status" id="order_status_{{ order.id }}">
+                    {% if order.order_status == "pending" %}
+                        <option value="preparing">Preparing</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="cancelled">Cancelled</option>
+                    {% elif order.order_status == "preparing" %}
+                        <option value="ready">Ready</option>
+                        <option value="cancelled">Cancelled</option>
+                    {% elif order.order_status == "ready" %}
+                        <option value="collected">Collected</option>
+                    {% endif %}
+                </select>
+
+                {% if order.order_status != "collected" and order.order_status != "cancelled" and order.order_status != "rejected" %}
+                    <button type="submit">Update Order</button>
+                {% endif %}
+            </form>
 
             <p>Payment Status: {{ order.payment_status }}</p>
+            
+            {% for payment in order.payments.all %}
+                 <p>
+                   Payment Method: {{ payment.get_payment_method_display }}
+                </p>
+
+                {% if payment.payment_method == "cash" and payment.payment_status == "unpaid" %}
+
+                    <form method="POST" action="{% url 'mark_payment_received' order.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Mark Payment Received</button>
+                    </form>
+
+                {% endif %}
+
+            {% endfor %}
 
             <p>Products:</p>
 

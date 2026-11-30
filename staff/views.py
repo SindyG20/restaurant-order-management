@@ -1,7 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from orders.models import Order
+from django.views.decorators.http import require_POST
+from django.contrib import messages
+from payments.models import Payment
 
 
 @login_required(login_url="login")
@@ -19,9 +22,104 @@ def dashboard(request):
     orders = Order.objects.select_related(
         "customer"
     ).prefetch_related(
-        "items__menu_item"
+        "items__menu_item",
+        "payments"
     ).order_by("-created_at")
+
+    for order in orders:
+        order.total_amount = sum(
+            item.get_subtotal() for item in order.items.all()
+        )
 
     return render(request, "staff/dashboard.html", {
         "orders": orders
    })
+    
+
+@login_required(login_url="login")
+@require_POST
+def update_order_status(request, order_id):
+
+    has_access = request.user.groups.filter(
+        name="Online Staff"
+    ).exists()
+
+    if not has_access:
+        return HttpResponseForbidden(
+            "You do not have permission to update orders."
+        )
+
+    order = get_object_or_404(Order, id=order_id)
+
+    new_status = request.POST.get("order_status")
+
+    allowed_transitions = {
+        Order.OrderStatus.PENDING: [
+            Order.OrderStatus.PREPARING,
+            Order.OrderStatus.REJECTED,
+            Order.OrderStatus.CANCELLED,
+        ],
+        Order.OrderStatus.PREPARING: [
+            Order.OrderStatus.READY,
+            Order.OrderStatus.CANCELLED,
+        ],
+        Order.OrderStatus.READY: [
+            Order.OrderStatus.COLLECTED,
+        ],
+    }
+
+    if new_status not in allowed_transitions.get(
+        order.order_status, []
+    ):
+        messages.error(request, "Invalid order status change.")
+        return redirect("staff_dashboard")
+
+    order.order_status = new_status
+    order.save(update_fields=["order_status"])
+
+    messages.success(
+        request,
+        f"Order {order.order_number} updated successfully."
+    )
+
+    return redirect("staff_dashboard")
+
+@login_required(login_url="login")
+@require_POST
+def mark_payment_received(request, order_id):
+
+    has_access = request.user.groups.filter(
+        name="Online Staff"
+    ).exists()
+
+    if not has_access:
+        return HttpResponseForbidden(
+            "You do not have permission to update payments."
+        )
+
+    order = get_object_or_404(Order, id=order_id)
+
+    payment = order.payments.filter(
+        payment_method=Payment.PaymentMethod.CASH,
+        payment_status=Payment.PaymentStatus.UNPAID
+    ).first()
+
+    if not payment:
+        messages.error(
+            request,
+            "No unpaid Pay on Collection payment was found."
+        )
+        return redirect("staff_dashboard")
+
+    payment.payment_status = Payment.PaymentStatus.SUCCESSFUL
+    payment.save(update_fields=["payment_status", "updated_at"])
+
+    order.payment_status = Payment.PaymentStatus.SUCCESSFUL
+    order.save(update_fields=["payment_status"])
+
+    messages.success(
+        request,
+        f"Payment for order {order.order_number} recorded successfully."
+    )
+
+    return redirect("staff_dashboard")
