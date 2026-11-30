@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'payments',
     'accounts',
     'cart',
+    'checkout',
 ]
 
 MIDDLEWARE = [

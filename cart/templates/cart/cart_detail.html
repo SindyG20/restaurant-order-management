@@ -44,15 +44,20 @@
 
             <hr>
 
-        {% endfor %}
+           {% endfor %}
 
-        <h2>Total: R{{ total }}</h2>
+         <h2>Total: R{{ total }}</h2>
 
-    {% else %}
-        <p>Your cart is currently empty.</p>
-    {% endif %}
+         <a href="{% url 'menu_list' %}">Continue Shopping</a>
 
-    <a href="{% url 'menu_list' %}">Continue Shopping</a>
+          {% if cart_items %}
+         <a href="{% url 'checkout' %}">Proceed to Checkout</a>
+          {% endif %}
+
+          {% else %}
+         <p>Your cart is empty.</p>
+         <a href="{% url 'menu_list' %}">Return to Menu</a>
+        {% endif %}
 
 </body>
 </html>

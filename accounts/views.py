@@ -4,6 +4,7 @@ from .forms import CustomerRegistrationForm
 from django.contrib.auth import login
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, logout
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def customer_logout(request):
@@ -34,7 +35,6 @@ def register(request):
     })
     
 def customer_login(request):
-
     if request.method == "POST":
         form = AuthenticationForm(request, data=request.POST)
 
@@ -42,11 +42,24 @@ def customer_login(request):
             user = form.get_user()
             login(request, user)
 
-            return redirect("register")
+            next_url = (
+                request.POST.get("next")
+                or request.GET.get("next")
+            )
+
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure()
+            ):
+                return redirect(next_url)
+
+            return redirect("menu_list")
 
     else:
         form = AuthenticationForm()
 
     return render(request, "accounts/login.html", {
-        "form": form
+        "form": form,
+        "next": request.GET.get("next", "")
     })

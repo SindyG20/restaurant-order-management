@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Method</title>
+</head>
+<body>
+
+    <h1>Choose Your Payment Method</h1>
+
+    <p>Select how you would like to pay for your order.</p>
+    {% if error %}
+    <p style="color: red;">{{ error }}</p>
+{% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div>
+            <input
+                type="radio"
+                id="paystack"
+                name="payment_method"
+                value="paystack"
+                required
+            >
+            <label for="paystack">Pay Online (Paystack)</label>
+            <p>Pay securely online before collecting your order.</p>
+        </div>
+
+        <div>
+            <input
+                type="radio"
+                id="cash"
+                name="payment_method"
+                value="cash"
+                required
+            >
+            <label for="cash">Pay on Collection</label>
+            <p>Pay at the restaurant when collecting your order.</p>
+        </div>
+
+        <button type="submit">Place Order</button>
+
+    </form>
+
+</body>
+</html>

@@ -9,6 +9,7 @@ class Payment(models.Model):
 
     class PaymentStatus(models.TextChoices):
         PENDING = "pending", "Pending"
+        UNPAID = "unpaid", "Unpaid"
         SUCCESSFUL = "successful", "Successful"
         FAILED = "failed", "Failed"
 
