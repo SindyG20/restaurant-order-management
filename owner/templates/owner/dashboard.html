@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Owner Dashboard</title>
+</head>
+<body>
+
+    <h1>Restaurant Owner Dashboard</h1>
+
+    <p>Welcome to the restaurant management portal.</p>
+
+    <h2>Business Overview</h2>
+    <p>Business statistics will appear here.</p>
+
+    <h2>Menu Management</h2>
+    <p>Manage restaurant menu items here.</p>
+
+    <h2>Staff Management</h2>
+    <p>Manage restaurant staff accounts here.</p>
+
+    <h2>Online Ordering Controls</h2>
+
+    {% if ordering_setting.is_accepting_orders %}
+        <p>Online Ordering Status: Accepting Orders</p>
+
+        <form method="POST" action="{% url 'toggle_online_ordering' %}">
+            {% csrf_token %}
+            <button type="submit">Pause Online Ordering</button>
+        </form>
+
+    {% else %}
+        <p>Online Ordering Status: Paused</p>
+
+        <form method="POST" action="{% url 'toggle_online_ordering' %}">
+            {% csrf_token %}
+            <button type="submit">Resume Online Ordering</button>
+        </form>
+    {% endif %}
+
+</body>
+</html>

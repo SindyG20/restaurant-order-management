@@ -8,10 +8,17 @@ from django.db import transaction
 from menu.models import MenuItem
 from orders.models import Order, OrderItem
 from payments.models import Payment
+from owner.models import OnlineOrderingSetting
 
+
+def is_online_ordering_paused():
+    setting = OnlineOrderingSetting.objects.filter(pk=1).first()
+
+    return setting is None or not setting.is_accepting_orders
 
 @login_required(login_url="login")
 def checkout(request):
+    ordering_paused = is_online_ordering_paused()
 
     cart = request.session.get("cart", {})
 
@@ -42,7 +49,8 @@ def checkout(request):
 
     return render(request, "checkout/checkout.html", {
         "cart_items": cart_items,
-        "total": total
+        "total": total,
+        "ordering_paused": ordering_paused
     })
     
 
@@ -52,8 +60,14 @@ def payment_method(request):
 
     if not cart:
         return redirect("cart_detail")
+    
+    if is_online_ordering_paused():
+        return redirect("checkout")
 
     if request.method == "POST":
+        if is_online_ordering_paused():
+            return render(request, "checkout/payment_method.html", {
+                "error": "Online ordering is currently paused. Please try again later."})
 
         selected_method = request.POST.get("payment_method")
 

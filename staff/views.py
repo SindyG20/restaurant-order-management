@@ -5,6 +5,7 @@ from orders.models import Order
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 from payments.models import Payment
+from owner.models import OnlineOrderingSetting
 
 
 @login_required(login_url="login")
@@ -30,10 +31,14 @@ def dashboard(request):
         order.total_amount = sum(
             item.get_subtotal() for item in order.items.all()
         )
-
+        
+    ordering_setting, created = OnlineOrderingSetting.objects.get_or_create(
+        pk=1,
+        defaults={"is_accepting_orders": True})
+    
     return render(request, "staff/dashboard.html", {
-        "orders": orders
-   })
+        "orders": orders,
+        "ordering_setting": ordering_setting})
     
 
 @login_required(login_url="login")

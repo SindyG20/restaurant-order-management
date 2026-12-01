@@ -30,9 +30,22 @@
 
         <h2>Total: R{{ total }}</h2>
 
-        <a href="{% url 'payment_method' %}">Proceed to Payment</a>
+        {% if ordering_paused %}
 
-    {% else %}
+            <p>
+                  Online ordering is currently paused by the restaurant.
+                  You can still browse the menu, but orders cannot be submitted right now.
+           </p>
+
+           <a href="{% url 'menu_list' %}">Return to Menu</a>
+
+        {% else %}
+
+           <a href="{% url 'payment_method' %}">Proceed to Payment</a>
+
+        {% endif %}
+
+        {% else %}
 
         <p>Your cart is empty.</p>
 
@@ -42,3 +55,4 @@
 
 </body>
 </html>
+AC

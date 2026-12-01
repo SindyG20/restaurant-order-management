@@ -7,6 +7,24 @@
 <body>
 
     <h1>Restaurant Staff Dashboard</h1>
+    <h2>Online Ordering Controls</h2>
+
+    {% if ordering_setting.is_accepting_orders %}
+        <p>Online Ordering Status: Accepting Orders</p>
+
+        <form method="POST" action="{% url 'toggle_online_ordering' %}">
+            {% csrf_token %}
+            <button type="submit">Pause Online Ordering</button>
+        </form>
+
+   {% else %}
+       <p>Online Ordering Status: Paused</p>
+
+       <form method="POST" action="{% url 'toggle_online_ordering' %}">
+           {% csrf_token %}
+           <button type="submit">Resume Online Ordering</button>
+       </form>
+   {% endif %}
 
     <h2>Incoming Orders</h2>
 
