@@ -1,0 +1,20 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Error</title>
+</head>
+<body>
+    <h1>Payment Could Not Be Started</h1>
+
+    <p>{{ error }}</p>
+
+    {% if payment %}
+        <p>Order Number: {{ payment.order.order_number }}</p>
+        <p>Amount: R{{ payment.amount }}</p>
+    {% endif %}
+
+    <a href="{% url 'menu_list' %}">Return to Menu</a>
+</body>
+</html>

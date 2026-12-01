@@ -147,6 +147,14 @@ def payment_method(request):
             )
 
         request.session["cart"] = {}
+        
+        if selected_method == Payment.PaymentMethod.PAYSTACK:
+           payment = order.payments.latest("created_at")
+
+           return redirect(
+               "initialize_paystack_payment",
+               payment_id=payment.id
+          )
 
         return render(request, "checkout/order_success.html", {
             "order": order
