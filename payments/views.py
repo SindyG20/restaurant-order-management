@@ -250,9 +250,54 @@ def paystack_webhook(request):
         or data.get("customer", {}).get("email") != payment.order.customer.email
     ):
         return HttpResponse(status=400)
+    
+    # Independently verify the transaction with Paystack.
+    verification_url = (
+        f"https://api.paystack.co/transaction/verify/{reference}"
+    )
+
+    headers = {
+        "Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"
+    }
+
+    try:
+        verification_response = requests.get(
+            verification_url,
+            headers=headers,
+            timeout=30
+        )
+
+        verification_response.raise_for_status()
+        verification_result = verification_response.json()
+
+    except requests.RequestException:
+        # Return 500 so Paystack can retry the webhook.
+        return HttpResponse(status=500)
+
+    verified_data = verification_result.get("data", {})
+
+    if (
+        not verification_result.get("status")
+        or verified_data.get("status") != "success"
+        or verified_data.get("reference") != reference
+        or verified_data.get("amount") != int(payment.amount * 100)
+        or verified_data.get("currency") != "ZAR"
+        or verified_data.get("customer", {}).get("email")
+        != payment.order.customer.email
+    ):
+        return HttpResponse(status=400)
 
     # Update the payment and order together.
+        # Lock the payment while updating its status.
     with transaction.atomic():
+
+        payment = Payment.objects.select_for_update().select_related(
+            "order"
+        ).get(id=payment.id)
+
+        # Prevent duplicate processing.
+        if payment.payment_status == Payment.PaymentStatus.SUCCESSFUL:
+            return HttpResponse(status=200)
 
         payment.payment_status = Payment.PaymentStatus.SUCCESSFUL
         payment.save(update_fields=["payment_status", "updated_at"])
