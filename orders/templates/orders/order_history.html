@@ -1,0 +1,44 @@
+<h1>My Orders</h1>
+
+{% if orders %}
+
+    {% for order in orders %}
+
+        <div>
+            <h2>Order {{ order.order_number }}</h2>
+
+            <p>
+                Date: {{ order.created_at|date:"d M Y, H:i" }}
+            </p>
+
+            <p>
+                Order Status: {{ order.get_order_status_display }}
+            </p>
+
+            <p>
+                Payment Status: {{ order.payment_status|title }}
+            </p>
+
+            <h3>Items</h3>
+
+            {% for item in order.items.all %}
+                <p>
+                    {{ item.menu_item.name }}
+                    × {{ item.quantity }}
+                    — R{{ item.get_subtotal }}
+                </p>
+            {% endfor %}
+
+        </div>
+
+        <hr>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>You haven't placed any orders yet.</p>
+
+    <a href="{% url 'menu_list' %}">Browse Menu</a>
+
+{% endif %}

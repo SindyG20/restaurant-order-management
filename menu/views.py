@@ -6,6 +6,8 @@ def menu_list(request):
     menu_items = MenuItem.objects.filter(
         is_available=True
     ).order_by("item_type", "name")
+    
+    
 
     return render(request, "menu/menu_list.html", {
         "menu_items": menu_items

@@ -6,6 +6,14 @@
 </head>
 <body>
 
+    {% if user.is_authenticated %}
+        <nav>
+            <a href="{% url 'order_history' %}">My Order History</a>
+            ||
+            <a href="{% url 'cart_detail' %}">My Cart</a>
+        </nav>
+    {% endif %}
+
     <h1>Our Menu</h1>
 
     {% if menu_items %}
@@ -19,6 +27,8 @@
                 <form method="POST" action="{% url 'add_to_cart' item.id %}">
                     {% csrf_token %}
                     <button type="submit">Add to Cart</button>
+
+
                 </form>
            </div>
             <hr>
