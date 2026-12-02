@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Staff</title>
+</head>
+<body>
+
+    <h1>Manage Restaurant Staff</h1>
+
+    <a href="{% url 'owner_dashboard' %}">Back to Dashboard</a>
+
+    <p>
+        <a href="{% url 'add_staff' %}">Add New Staff Member</a>
+    </p>
+
+    <h2>Online Staff Members</h2>
+
+    {% for staff in staff_members %}
+        <div>
+            <h3>{{ staff.first_name }} {{ staff.last_name }}</h3>
+            <p>Username: {{ staff.username }}</p>
+            <p>Email: {{ staff.email }}</p>
+            <p>
+                Account Status:
+                {% if staff.is_active %}
+                    Active
+                {% else %}
+                    Inactive
+                {% endif %}
+           </p>
+
+           <form method="POST" action="{% url 'toggle_staff_status' staff.id %}">
+               {% csrf_token %}
+
+               {% if staff.is_active %}
+                  <button type="submit">Deactivate Account</button>
+               {% else %}
+                  <button type="submit">Activate Account</button>
+               {% endif %}
+           </form>
+        </div>
+        <hr>
+    {% empty %}
+        <p>No staff members have been registered yet.</p>
+    {% endfor %}
+
+</body>
+</html>

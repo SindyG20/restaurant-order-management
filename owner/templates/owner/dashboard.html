@@ -50,6 +50,8 @@
     <h2>Staff Management</h2>
     <p>Manage restaurant staff accounts here.</p>
 
+    <a href="{% url 'manage_staff' %}">Manage Staff</a>
+
     <h2>Online Ordering Controls</h2>
 
     {% if ordering_setting.is_accepting_orders %}

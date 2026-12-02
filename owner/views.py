@@ -12,6 +12,10 @@ from payments.models import Payment
 from menu.models import MenuItem
 from menu.forms import MenuItemForm
 
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from accounts.forms import CustomerRegistrationForm
+
 
 @login_required(login_url="login")
 def dashboard(request):
@@ -162,3 +166,80 @@ def edit_menu_item(request, item_id):
         "form": form,
         "page_title": "Edit Menu Item"
     })
+    
+@login_required(login_url="login")
+def add_staff(request):
+
+    if not request.user.groups.filter(name="Owner").exists():
+        return HttpResponseForbidden(
+            "You do not have permission to add staff."
+        )
+
+    if request.method == "POST":
+        form = CustomerRegistrationForm(request.POST)
+
+        if form.is_valid():
+            staff_member = form.save()
+
+            staff_group, created = Group.objects.get_or_create(
+                name="Online Staff"
+            )
+
+            staff_member.groups.add(staff_group)
+
+            messages.success(request, "Staff account created successfully.")
+            return redirect("manage_staff")
+
+    else:
+        form = CustomerRegistrationForm()
+
+    return render(request, "owner/staff_form.html", {
+        "form": form
+    })
+    
+    
+@login_required(login_url="login")
+def manage_staff(request):
+
+    if not request.user.groups.filter(name="Owner").exists():
+        return HttpResponseForbidden(
+            "You do not have permission to manage staff."
+        )
+
+    User = get_user_model()
+
+    staff_members = User.objects.filter(
+        groups__name="Online Staff"
+    ).order_by("first_name")
+
+    return render(request, "owner/manage_staff.html", {
+        "staff_members": staff_members
+    })
+    
+    
+@login_required(login_url="login")
+@require_POST
+def toggle_staff_status(request, staff_id):
+
+    if not request.user.groups.filter(name="Owner").exists():
+        return HttpResponseForbidden(
+            "You do not have permission to change staff status."
+        )
+
+    User = get_user_model()
+
+    staff_member = get_object_or_404(
+        User,
+        id=staff_id,
+        groups__name="Online Staff"
+    )
+
+    staff_member.is_active = not staff_member.is_active
+    staff_member.save(update_fields=["is_active"])
+
+    if staff_member.is_active:
+        messages.success(request, "Staff account activated.")
+    else:
+        messages.success(request, "Staff account deactivated.")
+
+    return redirect("manage_staff")
