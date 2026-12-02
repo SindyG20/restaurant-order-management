@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
 
 from .models import Order
@@ -17,4 +17,19 @@ def order_history(request):
         request,
         "orders/order_history.html",
         {"orders": orders}
+    )
+    
+@login_required(login_url="login")
+def order_tracking(request, order_id):
+
+    order = get_object_or_404(
+        Order.objects.prefetch_related("items__menu_item"),
+        id=order_id,
+        customer=request.user
+    )
+
+    return render(
+        request,
+        "orders/order_tracking.html",
+        {"order": order}
     )

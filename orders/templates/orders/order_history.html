@@ -6,6 +6,9 @@
 
         <div>
             <h2>Order {{ order.order_number }}</h2>
+            <a href="{% url 'order_tracking' order.id %}">
+                Track This Order
+            </a>
 
             <p>
                 Date: {{ order.created_at|date:"d M Y, H:i" }}

@@ -1,0 +1,46 @@
+<h1>Track Your Order</h1>
+
+<h2>Order {{ order.order_number }}</h2>
+
+<p>
+    Date placed: {{ order.created_at|date:"d M Y, H:i" }}
+</p>
+
+<h3>Order Progress</h3>
+
+<p>Current Status: {{ order.get_order_status_display }}</p>
+
+{% if order.order_status == "pending" %}
+    <p>Your order has been received and is awaiting preparation.</p>
+
+{% elif order.order_status == "preparing" %}
+    <p>Your order is being prepared.</p>
+
+{% elif order.order_status == "ready" %}
+    <p>Your order is ready for collection!</p>
+
+{% elif order.order_status == "collected" %}
+    <p>Your order has been collected. Thank you!</p>
+
+{% elif order.order_status == "cancelled" %}
+    <p>This order has been cancelled.</p>
+
+{% elif order.order_status == "rejected" %}
+    <p>Unfortunately, the restaurant could not accept this order.</p>
+{% endif %}
+
+<h3>Payment</h3>
+
+<p>Payment Status: {{ order.payment_status|title }}</p>
+
+<h3>Items Ordered</h3>
+
+{% for item in order.items.all %}
+    <p>
+        {{ item.menu_item.name }}
+        × {{ item.quantity }}
+        — R{{ item.get_subtotal }}
+    </p>
+{% endfor %}
+
+<a href="{% url 'order_history' %}">Back to My Orders</a>
