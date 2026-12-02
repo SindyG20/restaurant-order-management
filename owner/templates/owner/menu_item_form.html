@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title }}</title>
+</head>
+<body>
+
+    <h1>{{ page_title }}</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Save Menu Item</button>
+    </form>
+
+    <p>
+        <a href="{% url 'manage_menu' %}">Back to Menu Management</a>
+    </p>
+
+</body>
+</html>

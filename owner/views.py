@@ -1,13 +1,18 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.http import HttpResponseForbidden
+from django.db.models import Sum
 
 from .models import OnlineOrderingSetting
+from orders.models import Order
+from payments.models import Payment
+
+from menu.models import MenuItem
+from menu.forms import MenuItemForm
 
 
-@login_required(login_url="login")
 @login_required(login_url="login")
 def dashboard(request):
 
@@ -25,8 +30,40 @@ def dashboard(request):
         defaults={"is_accepting_orders": True}
     )
 
+    total_orders = Order.objects.count()
+
+    paid_orders = Payment.objects.filter(
+        payment_method=Payment.PaymentMethod.PAYSTACK,
+        payment_status=Payment.PaymentStatus.SUCCESSFUL
+    ).count()
+
+    awaiting_payment = Order.objects.filter(
+        payment_status__in=["pending", "unpaid"]
+    ).count()
+
+    preparing_orders = Order.objects.filter(
+        order_status=Order.OrderStatus.PREPARING
+    ).count()
+
+    ready_orders = Order.objects.filter(
+        order_status=Order.OrderStatus.READY
+    ).count()
+
+    online_revenue = Payment.objects.filter(
+        payment_method=Payment.PaymentMethod.PAYSTACK,
+        payment_status=Payment.PaymentStatus.SUCCESSFUL
+    ).aggregate(
+        total=Sum("amount")
+    )["total"] or 0
+
     return render(request, "owner/dashboard.html", {
-        "ordering_setting": setting
+        "ordering_setting": setting,
+        "total_orders": total_orders,
+        "paid_orders": paid_orders,
+        "awaiting_payment": awaiting_payment,
+        "preparing_orders": preparing_orders,
+        "ready_orders": ready_orders,
+        "online_revenue": online_revenue
     })
 
 
@@ -60,3 +97,68 @@ def toggle_online_ordering(request):
         return redirect("owner_dashboard")
 
     return redirect("staff_dashboard")
+
+@login_required(login_url="login")
+def manage_menu(request):
+
+    if not request.user.groups.filter(name="Owner").exists():
+        return HttpResponseForbidden(
+            "You do not have permission to manage the menu."
+        )
+
+    menu_items = MenuItem.objects.all().order_by("item_type", "name")
+
+    return render(request, "owner/manage_menu.html", {
+        "menu_items": menu_items
+    })
+
+
+@login_required(login_url="login")
+def add_menu_item(request):
+
+    if not request.user.groups.filter(name="Owner").exists():
+        return HttpResponseForbidden(
+            "You do not have permission to add menu items."
+        )
+
+    if request.method == "POST":
+        form = MenuItemForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Menu item added successfully.")
+            return redirect("manage_menu")
+
+    else:
+        form = MenuItemForm()
+
+    return render(request, "owner/menu_item_form.html", {
+        "form": form,
+        "page_title": "Add Menu Item"
+    })
+    
+@login_required(login_url="login")
+def edit_menu_item(request, item_id):
+
+    if not request.user.groups.filter(name="Owner").exists():
+        return HttpResponseForbidden(
+            "You do not have permission to edit menu items."
+        )
+
+    menu_item = get_object_or_404(MenuItem, id=item_id)
+
+    if request.method == "POST":
+        form = MenuItemForm(request.POST, instance=menu_item)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Menu item updated successfully.")
+            return redirect("manage_menu")
+
+    else:
+        form = MenuItemForm(instance=menu_item)
+
+    return render(request, "owner/menu_item_form.html", {
+        "form": form,
+        "page_title": "Edit Menu Item"
+    })

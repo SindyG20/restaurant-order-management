@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Menu</title>
+</head>
+<body>
+
+    <h1>Manage Restaurant Menu</h1>
+
+    <a href="{% url 'owner_dashboard' %}">Back to Dashboard</a>
+
+    <p>
+        <a href="{% url 'add_menu_item' %}">Add New Menu Item</a>
+    </p>
+
+    <h2>Menu Items</h2>
+
+    {% for item in menu_items %}
+        <div>
+            <h3>{{ item.name }}</h3>
+            <p>Category: {{ item.get_item_type_display }}</p>
+            <p>Price: R{{ item.price }}</p>
+            <p>Description: {{ item.description }}</p>
+
+            {% if item.is_available %}
+                <p>Available</p>
+            {% else %}
+                <p>Unavailable</p>
+            {% endif %}
+
+            <a href="{% url 'edit_menu_item' item.id %}">Edit Item</a>
+        </div>
+        <hr>
+    {% empty %}
+        <p>No menu items have been added yet.</p>
+    {% endfor %}
+
+</body>
+</html>

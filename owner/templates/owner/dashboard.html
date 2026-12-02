@@ -11,10 +11,41 @@
     <p>Welcome to the restaurant management portal.</p>
 
     <h2>Business Overview</h2>
-    <p>Business statistics will appear here.</p>
+
+    <div>
+        <h3>Total Online Orders</h3>
+        <p>{{ total_orders }}</p>
+    </div>
+
+    <div>
+        <h3>Successfully Paid Orders</h3>
+        <p>{{ paid_orders }}</p>
+    </div>
+
+    <div>
+        <h3>Awaiting Payment</h3>
+        <p>{{ awaiting_payment }}</p>
+    </div>
+
+    <div>
+        <h3>Orders Being Prepared</h3>
+        <p>{{ preparing_orders }}</p>
+    </div>
+
+    <div>
+        <h3>Ready for Collection</h3>
+        <p>{{ ready_orders }}</p>
+    </div>
+
+    <div>
+        <h3>Online Revenue</h3>
+        <p>R{{ online_revenue|floatformat:2 }}</p>
+    </div>
 
     <h2>Menu Management</h2>
-    <p>Manage restaurant menu items here.</p>
+    <p>Manage restaurant menu items.</p>
+
+    <a href="{% url 'manage_menu' %}">Manage Menu</a>
 
     <h2>Staff Management</h2>
     <p>Manage restaurant staff accounts here.</p>
