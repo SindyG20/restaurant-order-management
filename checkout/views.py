@@ -9,6 +9,7 @@ from menu.models import MenuItem
 from orders.models import Order, OrderItem
 from payments.models import Payment
 from owner.models import OnlineOrderingSetting
+from notifications.services import notify_new_order
 
 
 def is_online_ordering_paused():

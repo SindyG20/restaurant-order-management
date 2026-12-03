@@ -17,6 +17,7 @@ from django.db import transaction
 from django.views.decorators.http import require_GET
 
 from orders.models import Order
+from notifications.services import notify_new_order
 
 
 @login_required(login_url="login")
@@ -165,6 +166,8 @@ def verify_paystack_payment(request):
                 order.payment_status = Payment.PaymentStatus.SUCCESSFUL
                 order.order_status = Order.OrderStatus.PREPARING
                 order.save(update_fields=["payment_status", "order_status"])
+                
+            notify_new_order(order)
 
             return render(request, "checkout/order_success.html", {
                 "order": payment.order
@@ -306,6 +309,9 @@ def paystack_webhook(request):
         order.payment_status = Payment.PaymentStatus.SUCCESSFUL
         order.order_status = Order.OrderStatus.PREPARING
         order.save(update_fields=["payment_status", "order_status"])
+
+    # Notify staff and the customer after successful payment.
+    notify_new_order(order)
 
     return HttpResponse(status=200)
 

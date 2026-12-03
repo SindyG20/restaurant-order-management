@@ -6,6 +6,37 @@ from django.views.decorators.http import require_POST
 from django.contrib import messages
 from payments.models import Payment
 from owner.models import OnlineOrderingSetting
+from notifications.models import Notification
+
+def notify_customer_order_update(order):
+
+    status_messages = {
+        Order.OrderStatus.PREPARING: (
+            "Your order is being prepared."
+        ),
+        Order.OrderStatus.READY: (
+            "Your order is ready for collection."
+        ),
+        Order.OrderStatus.CANCELLED: (
+            "Your order has been cancelled."
+        ),
+        Order.OrderStatus.REJECTED: (
+            "Unfortunately, your order was rejected."
+        ),
+    }
+
+    message = status_messages.get(order.order_status)
+
+    if not message:
+        return
+
+    Notification.objects.create(
+        recipient=order.customer,
+        order=order,
+        notification_type=Notification.NotificationType.ORDER_UPDATE,
+        title="Order Update",
+        message=message
+    )
 
 
 @login_required(login_url="login")
@@ -81,6 +112,8 @@ def update_order_status(request, order_id):
 
     order.order_status = new_status
     order.save(update_fields=["order_status"])
+    
+    notify_customer_order_update(order)
 
     messages.success(
         request,

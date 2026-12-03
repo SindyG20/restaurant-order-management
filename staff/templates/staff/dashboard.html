@@ -7,6 +7,11 @@
 <body>
 
     <h1>Restaurant Staff Dashboard</h1>
+
+    <nav>
+        <a href="{% url 'notification_list' %}">My Notifications</a>
+    </nav>
+
     <h2>Online Ordering Controls</h2>
 
     {% if ordering_setting.is_accepting_orders %}
