@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <title>My Notifications</title>
 </head>
-<body>
+<body data-latest-notification-id="{{ notifications.0.id|default:'' }}">
 
     <h1>My Notifications</h1>
+
+    <div id="notifications-list"></div>
 
     {% for notification in notifications %}
 
@@ -33,7 +35,7 @@
            {% else %}
                <small>Read</small>
            {% endif %}
-        </div>
+        
 
         <hr>
 
@@ -42,6 +44,38 @@
         <p>You have no notifications yet.</p>
 
     {% endfor %}
+
+    </div>
+
+    <script>
+    let latestNotificationId = document.body.dataset.latestNotificationId;
+
+    async function checkForNewNotifications() {
+        try {
+            const response = await fetch("{% url 'notification_updates' %}");
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+
+            if (data.notifications.length > 0) {
+                const newestId = data.notifications[0].id;
+
+                if (String(newestId) !== String(latestNotificationId)) {
+                    latestNotificationId = String(newestId);
+                    window.location.reload();
+                }
+            }
+
+        } catch (error) {
+            console.error("Could not check for notifications:", error);
+        }
+    }
+
+    setInterval(checkForNewNotifications, 5000);
+</script>
 
 </body>
 </html>

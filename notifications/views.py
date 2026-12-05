@@ -9,6 +9,8 @@ from .models import Notification
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 
+from django.http import JsonResponse
+
 
 @login_required(login_url="login")
 def notification_list(request):
@@ -41,3 +43,33 @@ def mark_as_read(request, notification_id):
     notification.save(update_fields=["is_read"])
 
     return redirect("notification_list")
+
+
+@login_required(login_url="login")
+def notification_updates(request):
+
+    notifications = Notification.objects.filter(
+        recipient=request.user
+    ).select_related(
+        "order"
+    ).order_by("-created_at")[:20]
+
+    data = [
+        {
+            "id": notification.id,
+            "title": notification.title,
+            "message": notification.message,
+            "order_number": notification.order.order_number,
+            "is_read": notification.is_read,
+            "created_at": notification.created_at.isoformat(),
+        }
+        for notification in notifications
+    ]
+
+    return JsonResponse({
+        "notifications": data,
+        "unread_count": Notification.objects.filter(
+            recipient=request.user,
+            is_read=False
+        ).count()
+    })

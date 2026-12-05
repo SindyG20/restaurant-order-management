@@ -8,4 +8,5 @@ urlpatterns = [
         views.mark_as_read,
         name="mark_as_read"
     ),
+    path("updates/", views.notification_updates, name="notification_updates"),
 ]
