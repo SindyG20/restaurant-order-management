@@ -37,7 +37,6 @@ def dashboard(request):
     total_orders = Order.objects.count()
 
     paid_orders = Payment.objects.filter(
-        payment_method=Payment.PaymentMethod.PAYSTACK,
         payment_status=Payment.PaymentStatus.SUCCESSFUL
     ).count()
 

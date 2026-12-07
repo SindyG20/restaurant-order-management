@@ -1,20 +1,134 @@
 
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Payment Error</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Payment status and retry options for your restaurant order.">
+    <meta name="theme-color" content="#163f2e">
+
+    <title>Payment Issue | Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
-    <h1>Payment Could Not Be Started</h1>
 
-    <p>{{ error }}</p>
+    <header class="navbar">
+        <div class="container navbar-content">
 
-    {% if payment %}
-        <p>Order Number: {{ payment.order.order_number }}</p>
-        <p>Amount: R{{ payment.amount }}</p>
-    {% endif %}
+            <a href="{% url 'menu_list' %}" class="logo">
+                Restaurant<span>.</span>
+            </a>
 
-    <a href="{% url 'menu_list' %}">Return to Menu</a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="{% url 'menu_list' %}">Our Menu</a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'order_history' %}">My Orders</a>
+                    <a href="{% url 'notification_list' %}">Notifications</a>
+                {% endif %}
+
+                <a href="{% url 'cart_detail' %}" class="cart-link">
+                    My Cart
+                </a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <main class="payment-error-page">
+
+        <div class="container">
+
+            <section class="payment-error-card">
+
+                <div class="payment-error-icon">
+                    !
+                </div>
+
+                <p class="section-label">PAYMENT ISSUE</p>
+
+                <h1>Payment Could Not Be Completed</h1>
+
+                <p class="payment-error-description">
+                    {{ error }}
+                </p>
+
+
+                {% if payment %}
+
+                    <div class="payment-error-details">
+
+                        <h2>Payment Details</h2>
+
+                        <div class="payment-error-detail-row">
+                            <span>Order Number</span>
+                            <strong>{{ payment.order.order_number }}</strong>
+                        </div>
+
+                        <div class="payment-error-detail-row">
+                            <span>Amount</span>
+                            <strong>R{{ payment.amount }}</strong>
+                        </div>
+
+                        <div class="payment-error-detail-row">
+                            <span>Payment Status</span>
+                            <strong>{{ payment.get_payment_status_display }}</strong>
+                        </div>
+
+                    </div>
+
+
+                    {% if payment.payment_method == "paystack" and payment.payment_status == "failed" %}
+
+                        <div class="retry-information">
+                            <strong>Your order is still available.</strong>
+
+                            <p>
+                                You can try making the payment again.
+                                A new payment attempt will be created for
+                                this order.
+                            </p>
+                        </div>
+
+                        <form method="POST" action="{% url 'retry_paystack_payment' payment.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="retry-payment-button">
+                                Retry Payment
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                {% endif %}
+
+
+                <a href="{% url 'menu_list' %}" class="payment-error-back-link">
+                    Return to Menu
+                </a>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <footer class="footer">
+        <div class="container">
+            <p>Fresh food, made with care.</p>
+            <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
+        </div>
+    </footer>
+
 </body>
 </html>

@@ -1,58 +1,190 @@
 
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Checkout</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Review your order before proceeding to payment.">
+    <meta name="theme-color" content="#163f2e">
+
+    <title>Checkout | Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
 
-    <h1>Checkout</h1>
+    <header class="navbar">
+        <div class="container navbar-content">
 
-    <p>Review your order before placing it.</p>
+            <a href="{% url 'menu_list' %}" class="logo">
+                Restaurant<span>.</span>
+            </a>
 
-    {% if cart_items %}
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="{% url 'menu_list' %}">Our Menu</a>
 
-        <h2>Order Summary</h2>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'order_history' %}">My Orders</a>
+                    <a href="{% url 'notification_list' %}">Notifications</a>
+                {% endif %}
 
-        {% for cart_item in cart_items %}
-            <div>
-                <h3>{{ cart_item.item.name }}</h3>
+                <a href="{% url 'cart_detail' %}" class="cart-link">
+                    My Cart
+                </a>
+            </nav>
 
-                <p>Price: R{{ cart_item.item.price }}</p>
+        </div>
+    </header>
 
-                <p>Quantity: {{ cart_item.quantity }}</p>
 
-                <p>Subtotal: R{{ cart_item.subtotal }}</p>
-            </div>
-            <hr>
-        {% endfor %}
+    <main class="checkout-page">
 
-        <h2>Total: R{{ total }}</h2>
+        <div class="container">
 
-        {% if ordering_paused %}
+            <section class="checkout-heading">
+                <p class="section-label">ALMOST THERE</p>
 
-            <p>
-                  Online ordering is currently paused by the restaurant.
-                  You can still browse the menu, but orders cannot be submitted right now.
-           </p>
+                <h1>Review Your Order</h1>
 
-           <a href="{% url 'menu_list' %}">Return to Menu</a>
+                <p>
+                    Check that everything is correct before proceeding to payment.
+                </p>
+            </section>
 
-        {% else %}
 
-           <a href="{% url 'payment_method' %}">Proceed to Payment</a>
+            {% if cart_items %}
 
-        {% endif %}
+                <div class="checkout-layout">
 
-        {% else %}
+                    <section class="checkout-items">
 
-        <p>Your cart is empty.</p>
+                        <div class="checkout-section-heading">
+                            <h2>Your Items</h2>
+                            <a href="{% url 'cart_detail' %}">
+                                Edit Cart
+                            </a>
+                        </div>
 
-        <a href="{% url 'menu_list' %}">Return to Menu</a>
+                        {% for cart_item in cart_items %}
 
-    {% endif %}
+                            <article class="checkout-item-card">
+
+                                <div class="checkout-item-details">
+
+                                    <span class="item-category">
+                                        {{ cart_item.item.get_item_type_display }}
+                                    </span>
+
+                                    <h3>{{ cart_item.item.name }}</h3>
+
+                                    <p>
+                                        R{{ cart_item.item.price }} each
+                                    </p>
+
+                                </div>
+
+                                <div class="checkout-item-quantity">
+                                    <span>Quantity</span>
+                                    <strong>{{ cart_item.quantity }}</strong>
+                                </div>
+
+                                <div class="checkout-item-subtotal">
+                                    <span>Subtotal</span>
+                                    <strong>R{{ cart_item.subtotal }}</strong>
+                                </div>
+
+                            </article>
+
+                        {% endfor %}
+
+                    </section>
+
+
+                    <aside class="checkout-summary">
+
+                        <h2>Order Summary</h2>
+
+                        <div class="checkout-total-row">
+                            <span>Total</span>
+                            <strong>R{{ total }}</strong>
+                        </div>
+
+                        <div class="checkout-summary-divider"></div>
+
+                        {% if ordering_paused %}
+
+                            <div class="ordering-paused-message">
+                                <strong>Online ordering is temporarily paused</strong>
+
+                                <p>
+                                    The restaurant is not accepting online orders
+                                    right now. You can still browse the menu.
+                                </p>
+                            </div>
+
+                            <a href="{% url 'menu_list' %}" class="checkout-secondary-button">
+                                Return to Menu
+                            </a>
+
+                        {% else %}
+
+                            <p class="checkout-summary-note">
+                                Your order has not been placed yet.
+                                You will choose your payment method next.
+                            </p>
+
+                            <a href="{% url 'payment_method' %}" class="checkout-button">
+                                Proceed to Payment
+                            </a>
+
+                            <a href="{% url 'cart_detail' %}" class="checkout-back-link">
+                                Back to Cart
+                            </a>
+
+                        {% endif %}
+
+                    </aside>
+
+                </div>
+
+            {% else %}
+
+                <section class="empty-cart">
+
+                    <div class="empty-cart-icon">🛒</div>
+
+                    <h2>Your cart is empty</h2>
+
+                    <p>
+                        Add something delicious before proceeding to checkout.
+                    </p>
+
+                    <a href="{% url 'menu_list' %}" class="primary-button">
+                        Explore Our Menu
+                    </a>
+
+                </section>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+
+    <footer class="footer">
+        <div class="container">
+            <p>Fresh food, made with care.</p>
+            <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
+        </div>
+    </footer>
 
 </body>
 </html>
-AC

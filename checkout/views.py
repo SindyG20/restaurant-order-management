@@ -146,7 +146,10 @@ def payment_method(request):
                 payment_status=payment_status,
                 amount=total
             )
-
+            
+        if selected_method == Payment.PaymentMethod.CASH:
+            notify_new_order(order)            
+            
         request.session["cart"] = {}
         
         if selected_method == Payment.PaymentMethod.PAYSTACK:

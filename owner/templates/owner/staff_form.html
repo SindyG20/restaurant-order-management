@@ -1,24 +1,72 @@
+
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Add Staff Member</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#163f2e">
+
+    <title>Add Staff Member | Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
 
-    <h1>Register New Staff Member</h1>
+<body class="staff-form-page">
 
-    <form method="POST">
-        {% csrf_token %}
+    <header class="navbar">
+        <div class="container navbar-content">
+            <a href="{% url 'owner_dashboard' %}" class="logo">
+                Restaurant<span>.</span>
+            </a>
 
-        {{ form.as_p }}
+            <nav class="nav-links">
+                <a href="{% url 'owner_dashboard' %}">Dashboard</a>
+                <a href="{% url 'manage_staff' %}">Manage Staff</a>
+                <a href="{% url 'manage_menu' %}">Manage Menu</a>
+            </nav>
+        </div>
+    </header>
 
-        <button type="submit">Create Staff Account</button>
-    </form>
+    <main class="container staff-form-main">
 
-    <p>
-        <a href="{% url 'manage_staff' %}">Back to Staff Management</a>
-    </p>
+        <section class="staff-form-heading">
+            <p class="section-label">Team Management</p>
+            <h1>Add a Staff Member</h1>
+            <p>Create an account for a new member of your online ordering team.</p>
+        </section>
+
+        <section class="staff-form-card">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="staff-form-submit">
+                    Create Staff Account
+                </button>
+            </form>
+
+        </section>
+
+        <a href="{% url 'manage_staff' %}" class="staff-form-back">
+            ← Back to Staff Management
+        </a>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Fresh food, made with care.</p>
+            <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
+        </div>
+    </footer>
 
 </body>
 </html>

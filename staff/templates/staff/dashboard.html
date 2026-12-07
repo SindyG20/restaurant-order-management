@@ -1,108 +1,225 @@
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Staff Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#163f2e">
+    <title>Staff Dashboard | Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
 
-    <h1>Restaurant Staff Dashboard</h1>
+<header class="navbar">
+    <div class="container navbar-content">
+        <a href="{% url 'menu_list' %}" class="logo">Restaurant<span>.</span></a>
 
-    <nav>
-        <a href="{% url 'notification_list' %}">My Notifications</a>
-    </nav>
+        <nav class="nav-links" aria-label="Staff navigation">
+            <a href="{% url 'notification_list' %}">My Notifications</a>
+            <a href="{% url 'menu_list' %}">View Menu</a>
+        </nav>
+    </div>
+</header>
 
-    <h2>Online Ordering Controls</h2>
+<main class="staff-dashboard-page">
+    <div class="container">
 
-    {% if ordering_setting.is_accepting_orders %}
-        <p>Online Ordering Status: Accepting Orders</p>
+        <section class="staff-dashboard-header">
+            <div>
+                <p class="section-label">RESTAURANT MANAGEMENT</p>
+                <h1>Staff Dashboard</h1>
+                <p>Manage online orders and keep track of restaurant activity.</p>
+            </div>
 
-        <form method="POST" action="{% url 'toggle_online_ordering' %}">
-            {% csrf_token %}
-            <button type="submit">Pause Online Ordering</button>
-        </form>
+            <a href="{% url 'notification_list' %}" class="staff-notifications-button">
+                My Notifications
+            </a>
+        </section>
 
-   {% else %}
-       <p>Online Ordering Status: Paused</p>
+        <section class="ordering-control-card">
+            <div>
+                <p class="section-label">ONLINE ORDERING</p>
+                <h2>Online Ordering Controls</h2>
 
-       <form method="POST" action="{% url 'toggle_online_ordering' %}">
-           {% csrf_token %}
-           <button type="submit">Resume Online Ordering</button>
-       </form>
-   {% endif %}
+                {% if ordering_setting.is_accepting_orders %}
+                    <p class="ordering-status accepting">
+                        <span></span>
+                        Currently accepting orders
+                    </p>
+                {% else %}
+                    <p class="ordering-status paused">
+                        <span></span>
+                        Online ordering is paused
+                    </p>
+                {% endif %}
+            </div>
 
-    <h2>Incoming Orders</h2>
-
-    {% for order in orders %}
-
-        <div>
-            <h3>Order: {{ order.order_number }}</h3>
-
-            <p>Order Date: {{ order.created_at|date:"d M Y" }}</p>
-            <p>Order Time: {{ order.created_at|date:"H:i" }}</p>
-
-            <p>Customer: {{ order.customer.first_name }} {{ order.customer.last_name }}</p>
-            <p>Total Amount: ${{ order.total_amount|floatformat:2 }}</p>
-            <p>Order Status: {{ order.order_status }}</p>
-            <form method="POST" action="{% url 'update_order_status' order.id %}">
+            <form method="POST" action="{% url 'toggle_online_ordering' %}">
                 {% csrf_token %}
 
-                <label for="order_status_{{ order.id }}">Update Status:</label>
-
-                <select name="order_status" id="order_status_{{ order.id }}">
-                    {% if order.order_status == "pending" %}
-                        <option value="preparing">Preparing</option>
-                        <option value="rejected">Rejected</option>
-                        <option value="cancelled">Cancelled</option>
-                    {% elif order.order_status == "preparing" %}
-                        <option value="ready">Ready</option>
-                        <option value="cancelled">Cancelled</option>
-                    {% elif order.order_status == "ready" %}
-                        <option value="collected">Collected</option>
-                    {% endif %}
-                </select>
-
-                {% if order.order_status != "collected" and order.order_status != "cancelled" and order.order_status != "rejected" %}
-                    <button type="submit">Update Order</button>
+                {% if ordering_setting.is_accepting_orders %}
+                    <button type="submit" class="pause-ordering-button">
+                        Pause Online Ordering
+                    </button>
+                {% else %}
+                    <button type="submit" class="resume-ordering-button">
+                        Resume Online Ordering
+                    </button>
                 {% endif %}
             </form>
+        </section>
 
-            <p>Payment Status: {{ order.payment_status }}</p>
-            
-            {% for payment in order.payments.all %}
-                 <p>
-                   Payment Method: {{ payment.get_payment_method_display }}
-                </p>
+        <section class="staff-orders-section">
+            <div class="staff-section-heading">
+                <div>
+                    <p class="section-label">ORDER MANAGEMENT</p>
+                    <h2>Incoming Orders</h2>
+                </div>
 
-                {% if payment.payment_method == "cash" and payment.payment_status == "unpaid" %}
+                <span class="staff-order-count">
+                    {{ orders|length }} orders
+                </span>
+            </div>
 
-                    <form method="POST" action="{% url 'mark_payment_received' order.id %}">
-                        {% csrf_token %}
-                        <button type="submit">Mark Payment Received</button>
-                    </form>
+            <div class="staff-orders-list">
 
-                {% endif %}
+                {% for order in orders %}
 
-            {% endfor %}
+                    <article class="staff-order-card">
 
-            <p>Products:</p>
+                        <div class="staff-order-header">
+                            <div>
+                                <p class="staff-order-reference">ORDER REFERENCE</p>
+                                <h3>{{ order.order_number }}</h3>
+                                <p class="staff-order-date">
+                                    {{ order.created_at|date:"d M Y" }} at
+                                    {{ order.created_at|date:"H:i" }}
+                                </p>
+                            </div>
 
-            <ul>
-                {% for item in order.items.all %}
-                    <li>
-                        {{ item.quantity }} x {{ item.menu_item.name }}
-                    </li>
+                            <span class="staff-order-status">
+                                {{ order.order_status|title }}
+                            </span>
+                        </div>
+
+                        <div class="staff-order-details">
+                            <div>
+                                <span>Customer</span>
+                                <strong>
+                                    {{ order.customer.first_name }}
+                                    {{ order.customer.last_name }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Total Amount</span>
+                                <strong>R{{ order.total_amount|floatformat:2 }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Payment Status</span>
+                                <strong>{{ order.payment_status|title }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="staff-order-products">
+                            <h4>Order Items</h4>
+
+                            {% for item in order.items.all %}
+                                <div class="staff-product-row">
+                                    <span>{{ item.quantity }} × {{ item.menu_item.name }}</span>
+                                    <span>R{{ item.get_subtotal|floatformat:2 }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        {% for payment in order.payments.all %}
+                            <div class="staff-payment-details">
+                                <p>
+                                    <strong>Payment Method:</strong>
+                                    {{ payment.get_payment_method_display }}
+                                </p>
+
+                                {% if payment.payment_method == "cash" and payment.payment_status == "unpaid" %}
+                                    {% if request.user.groups.all %}
+                                        {% for group in request.user.groups.all %}
+                                            {% if group.name == "Online Staff" %}
+                                                <form method="POST" action="{% url 'mark_payment_received' order.id %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="payment-received-button">
+                                                        Mark Payment Received
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        {% if order.order_status != "collected" and order.order_status != "cancelled" and order.order_status != "rejected" %}
+                            {% for group in request.user.groups.all %}
+                                {% if group.name == "Online Staff" %}
+                                    <form method="POST" action="{% url 'update_order_status' order.id %}" class="staff-status-form">
+                                        {% csrf_token %}
+
+                                        <label for="order_status_{{ order.id }}">
+                                            Update Order Status
+                                        </label>
+
+                                        <div class="staff-status-controls">
+                                            <select name="order_status" id="order_status_{{ order.id }}">
+                                                {% if order.order_status == "pending" %}
+                                                    <option value="preparing">Preparing</option>
+                                                    <option value="rejected">Rejected</option>
+                                                    <option value="cancelled">Cancelled</option>
+                                                {% elif order.order_status == "preparing" %}
+                                                    <option value="ready">Ready</option>
+                                                    <option value="cancelled">Cancelled</option>
+                                                {% elif order.order_status == "ready" %}
+                                                    <option value="collected">Collected</option>
+                                                {% endif %}
+                                            </select>
+
+                                            <button type="submit" class="update-order-button">
+                                                Update Order
+                                            </button>
+                                        </div>
+                                    </form>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="staff-orders-empty">
+                        <h3>No orders yet</h3>
+                        <p>New online orders will appear here.</p>
+                    </div>
+
                 {% endfor %}
-            </ul>
 
-            <hr>
-        </div>
+            </div>
+        </section>
 
-    {% empty %}
+    </div>
+</main>
 
-        <p>No orders have been received yet.</p>
-
-    {% endfor %}
+<footer class="footer">
+    <div class="container">
+        <p>Fresh food, made with care.</p>
+        <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
+    </div>
+</footer>
 
 </body>
 </html>

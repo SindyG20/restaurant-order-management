@@ -1,75 +1,169 @@
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Owner Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#163f2e">
+    <title>Owner Dashboard | Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
 
-    <h1>Restaurant Owner Dashboard</h1>
+<header class="navbar">
+    <div class="container navbar-content">
+        <a href="{% url 'menu_list' %}" class="logo">Restaurant<span>.</span></a>
 
-    <p>Welcome to the restaurant management portal.</p>
-
-    <h2>Business Overview</h2>
-
-    <div>
-        <h3>Total Online Orders</h3>
-        <p>{{ total_orders }}</p>
+        <nav class="nav-links" aria-label="Owner navigation">
+            <a href="{% url 'manage_menu' %}">Manage Menu</a>
+            <a href="{% url 'manage_staff' %}">Manage Staff</a>
+            <a href="{% url 'menu_list' %}">View Menu</a>
+        </nav>
     </div>
+</header>
 
-    <div>
-        <h3>Successfully Paid Orders</h3>
-        <p>{{ paid_orders }}</p>
+<main class="owner-dashboard-page">
+    <div class="container">
+
+        <section class="owner-dashboard-header">
+            <div>
+                <p class="section-label">RESTAURANT MANAGEMENT</p>
+                <h1>Owner Dashboard</h1>
+                <p>Welcome to your restaurant management portal. Here's an overview of your online business.</p>
+            </div>
+        </section>
+
+        <section class="business-overview-section">
+            <div class="owner-section-heading">
+                <div>
+                    <p class="section-label">BUSINESS PERFORMANCE</p>
+                    <h2>Business Overview</h2>
+                </div>
+            </div>
+
+            <div class="owner-stats-grid">
+
+                <article class="owner-stat-card">
+                    <div class="owner-stat-icon">01</div>
+                    <p>Total Online Orders</p>
+                    <h3>{{ total_orders }}</h3>
+                </article>
+
+                <article class="owner-stat-card">
+                    <div class="owner-stat-icon">02</div>
+                    <p>Successfully Paid Orders</p>
+                    <h3>{{ paid_orders }}</h3>
+                </article>
+
+                <article class="owner-stat-card">
+                    <div class="owner-stat-icon">03</div>
+                    <p>Awaiting Payment</p>
+                    <h3>{{ awaiting_payment }}</h3>
+                </article>
+
+                <article class="owner-stat-card">
+                    <div class="owner-stat-icon">04</div>
+                    <p>Orders Being Prepared</p>
+                    <h3>{{ preparing_orders }}</h3>
+                </article>
+
+                <article class="owner-stat-card">
+                    <div class="owner-stat-icon">05</div>
+                    <p>Ready for Collection</p>
+                    <h3>{{ ready_orders }}</h3>
+                </article>
+
+                <article class="owner-stat-card owner-revenue-card">
+                    <div class="owner-stat-icon">R</div>
+                    <p>Online Revenue</p>
+                    <h3>R{{ online_revenue|floatformat:2 }}</h3>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="owner-management-section">
+            <div class="owner-section-heading">
+                <div>
+                    <p class="section-label">OPERATIONS</p>
+                    <h2>Restaurant Management</h2>
+                </div>
+            </div>
+
+            <div class="owner-management-grid">
+
+                <article class="owner-management-card">
+                    <div class="owner-management-icon">01</div>
+                    <h3>Menu Management</h3>
+                    <p>Add, edit and manage the items available on your restaurant's online menu.</p>
+                    <a href="{% url 'manage_menu' %}" class="owner-management-button">
+                        Manage Menu
+                    </a>
+                </article>
+
+                <article class="owner-management-card">
+                    <div class="owner-management-icon">02</div>
+                    <h3>Staff Management</h3>
+                    <p>Manage restaurant staff accounts and their access to the system.</p>
+                    <a href="{% url 'manage_staff' %}" class="owner-management-button">
+                        Manage Staff
+                    </a>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="owner-ordering-section">
+            <div class="owner-ordering-content">
+                <div>
+                    <p class="section-label">ORDERING AVAILABILITY</p>
+                    <h2>Online Ordering Controls</h2>
+
+                    {% if ordering_setting.is_accepting_orders %}
+                        <p class="owner-ordering-status accepting">
+                            <span></span>
+                            Currently accepting online orders
+                        </p>
+                    {% else %}
+                        <p class="owner-ordering-status paused">
+                            <span></span>
+                            Online ordering is paused
+                        </p>
+                    {% endif %}
+                </div>
+
+                <form method="POST" action="{% url 'toggle_online_ordering' %}">
+                    {% csrf_token %}
+
+                    {% if ordering_setting.is_accepting_orders %}
+                        <button type="submit" class="owner-pause-button">
+                            Pause Online Ordering
+                        </button>
+                    {% else %}
+                        <button type="submit" class="owner-resume-button">
+                            Resume Online Ordering
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </section>
+
     </div>
+</main>
 
-    <div>
-        <h3>Awaiting Payment</h3>
-        <p>{{ awaiting_payment }}</p>
+<footer class="footer">
+    <div class="container">
+        <p>Fresh food, made with care.</p>
+        <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
     </div>
-
-    <div>
-        <h3>Orders Being Prepared</h3>
-        <p>{{ preparing_orders }}</p>
-    </div>
-
-    <div>
-        <h3>Ready for Collection</h3>
-        <p>{{ ready_orders }}</p>
-    </div>
-
-    <div>
-        <h3>Online Revenue</h3>
-        <p>R{{ online_revenue|floatformat:2 }}</p>
-    </div>
-
-    <h2>Menu Management</h2>
-    <p>Manage restaurant menu items.</p>
-
-    <a href="{% url 'manage_menu' %}">Manage Menu</a>
-
-    <h2>Staff Management</h2>
-    <p>Manage restaurant staff accounts here.</p>
-
-    <a href="{% url 'manage_staff' %}">Manage Staff</a>
-
-    <h2>Online Ordering Controls</h2>
-
-    {% if ordering_setting.is_accepting_orders %}
-        <p>Online Ordering Status: Accepting Orders</p>
-
-        <form method="POST" action="{% url 'toggle_online_ordering' %}">
-            {% csrf_token %}
-            <button type="submit">Pause Online Ordering</button>
-        </form>
-
-    {% else %}
-        <p>Online Ordering Status: Paused</p>
-
-        <form method="POST" action="{% url 'toggle_online_ordering' %}">
-            {% csrf_token %}
-            <button type="submit">Resume Online Ordering</button>
-        </form>
-    {% endif %}
+</footer>
 
 </body>
 </html>

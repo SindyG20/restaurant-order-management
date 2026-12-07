@@ -7,9 +7,13 @@ def menu_list(request):
     menu_items = MenuItem.objects.filter(
         is_available=True
     ).order_by("item_type", "name")
-    
-    
+
+    is_owner = (
+        request.user.is_authenticated
+        and request.user.groups.filter(name="Owner").exists()
+    )
 
     return render(request, "menu/menu_list.html", {
-        "menu_items": menu_items
+        "menu_items": menu_items,
+        "is_owner": is_owner
     })

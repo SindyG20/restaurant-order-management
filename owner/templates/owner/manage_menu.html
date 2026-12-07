@@ -1,40 +1,128 @@
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Manage Menu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#163f2e">
+    <title>Manage Menu | Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
 
-    <h1>Manage Restaurant Menu</h1>
+<header class="navbar">
+    <div class="container navbar-content">
+        <a href="{% url 'menu_list' %}" class="logo">Restaurant<span>.</span></a>
 
-    <a href="{% url 'owner_dashboard' %}">Back to Dashboard</a>
+        <nav class="nav-links" aria-label="Owner navigation">
+            <a href="{% url 'owner_dashboard' %}">Dashboard</a>
+            <a href="{% url 'manage_staff' %}">Manage Staff</a>
+            <a href="{% url 'menu_list' %}">View Menu</a>
+        </nav>
+    </div>
+</header>
 
-    <p>
-        <a href="{% url 'add_menu_item' %}">Add New Menu Item</a>
-    </p>
+<main class="manage-menu-page">
+    <div class="container">
 
-    <h2>Menu Items</h2>
+        <section class="manage-menu-header">
+            <div>
+                <p class="section-label">RESTAURANT MANAGEMENT</p>
+                <h1>Manage Restaurant Menu</h1>
+                <p>Keep your restaurant menu up to date by managing your food items, prices and availability.</p>
+            </div>
 
-    {% for item in menu_items %}
-        <div>
-            <h3>{{ item.name }}</h3>
-            <p>Category: {{ item.get_item_type_display }}</p>
-            <p>Price: R{{ item.price }}</p>
-            <p>Description: {{ item.description }}</p>
+            <a href="{% url 'add_menu_item' %}" class="add-menu-item-button">
+                + Add New Menu Item
+            </a>
+        </section>
 
-            {% if item.is_available %}
-                <p>Available</p>
-            {% else %}
-                <p>Unavailable</p>
-            {% endif %}
+        <section class="manage-menu-section">
 
-            <a href="{% url 'edit_menu_item' item.id %}">Edit Item</a>
-        </div>
-        <hr>
-    {% empty %}
-        <p>No menu items have been added yet.</p>
-    {% endfor %}
+            <div class="manage-menu-section-heading">
+                <h2>Menu Items</h2>
+                <span>{{ menu_items|length }} items</span>
+            </div>
+
+            <div class="manage-menu-grid">
+
+                {% for item in menu_items %}
+
+                    <article class="manage-menu-card">
+
+                        <div class="manage-menu-card-header">
+                            <span class="manage-menu-category">
+                                {{ item.item_type|title }}
+                            </span>
+
+                            {% if item.is_available %}
+                                <span class="menu-availability available">
+                                    Available
+                                </span>
+                            {% else %}
+                                <span class="menu-availability unavailable">
+                                    Unavailable
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="manage-menu-card-content">
+                            <h3>{{ item.name }}</h3>
+
+                            <p class="manage-menu-description">
+                                {{ item.description|default:"No description provided." }}
+                            </p>
+
+                            <p class="manage-menu-price">
+                                R{{ item.price|floatformat:2 }}
+                            </p>
+                        </div>
+
+                        <div class="manage-menu-card-footer">
+                            <a href="{% url 'edit_menu_item' item.id %}" class="edit-menu-item-button">
+                                Edit Item
+                            </a>
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="manage-menu-empty">
+                        <h3>No menu items yet</h3>
+                        <p>Add your first menu item to start building your online menu.</p>
+
+                        <a href="{% url 'add_menu_item' %}" class="add-menu-item-button">
+                            Add Menu Item
+                        </a>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <a href="{% url 'owner_dashboard' %}" class="manage-menu-back-link">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <p>Fresh food, made with care.</p>
+        <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
+    </div>
+</footer>
 
 </body>
 </html>

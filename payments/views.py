@@ -14,7 +14,7 @@ from django.contrib.auth.decorators import login_required
 from .models import Payment
 
 from django.db import transaction
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
 from orders.models import Order
 from notifications.services import notify_new_order
@@ -97,6 +97,74 @@ def initialize_paystack_payment(request, payment_id):
         
 
 
+
+@login_required(login_url="login")
+@require_POST
+def retry_paystack_payment(request, payment_id):
+
+    failed_payment = get_object_or_404(
+        Payment.objects.select_related("order"),
+        id=payment_id,
+        order__customer=request.user,
+        payment_method=Payment.PaymentMethod.PAYSTACK,
+        payment_status=Payment.PaymentStatus.FAILED
+    )
+
+    if not settings.PAYSTACK_SECRET_KEY:
+        return render(request, "payments/payment_error.html", {
+            "error": "Online payment is currently unavailable.",
+            "payment": failed_payment
+        })
+
+    if not request.user.email:
+        return render(request, "payments/payment_error.html", {
+            "error": "Please add an email address to your account before paying.",
+            "payment": failed_payment
+        })
+
+    with transaction.atomic():
+
+        order = Order.objects.select_for_update().get(
+            id=failed_payment.order_id
+        )
+
+        if order.payment_status == Payment.PaymentStatus.SUCCESSFUL:
+            return redirect("order_history")
+
+        pending_payment = order.payments.filter(
+            payment_method=Payment.PaymentMethod.PAYSTACK,
+            payment_status=Payment.PaymentStatus.PENDING
+        ).order_by("-created_at").first()
+
+        if pending_payment:
+
+            # Reuse an attempt that has not yet been initialized.
+            if not pending_payment.transaction_reference:
+                new_payment = pending_payment
+
+            else:
+                return render(request, "payments/payment_error.html", {
+                    "error": "A payment attempt is already in progress. Please complete it before trying again.",
+                    "payment": pending_payment
+                })
+
+        else:
+            new_payment = Payment.objects.create(
+                order=order,
+                payment_method=Payment.PaymentMethod.PAYSTACK,
+                payment_status=Payment.PaymentStatus.PENDING,
+                amount=failed_payment.amount
+            )
+
+            order.payment_status = Payment.PaymentStatus.PENDING
+            order.save(update_fields=["payment_status"])
+
+    return redirect(
+        "initialize_paystack_payment",
+        payment_id=new_payment.id
+    )
+
+
 @login_required(login_url="login")
 @require_GET
 def verify_paystack_payment(request):
@@ -115,6 +183,7 @@ def verify_paystack_payment(request):
     payment = get_object_or_404(
         Payment.objects.select_related("order"),
         transaction_reference=reference,
+        payment_method=Payment.PaymentMethod.PAYSTACK,
         order__customer=request.user
     )
 
@@ -242,7 +311,9 @@ def paystack_webhook(request):
         return HttpResponse(status=404)
 
     # Do not process an already successful payment again.
+    # Retry notification creation for an already successful payment.
     if payment.payment_status == Payment.PaymentStatus.SUCCESSFUL:
+        notify_new_order(payment.order)
         return HttpResponse(status=200)
 
     # Confirm the transaction details before updating our database.
@@ -300,8 +371,9 @@ def paystack_webhook(request):
 
         # Prevent duplicate processing.
         if payment.payment_status == Payment.PaymentStatus.SUCCESSFUL:
+            notify_new_order(payment.order)
             return HttpResponse(status=200)
-
+        
         payment.payment_status = Payment.PaymentStatus.SUCCESSFUL
         payment.save(update_fields=["payment_status", "updated_at"])
 

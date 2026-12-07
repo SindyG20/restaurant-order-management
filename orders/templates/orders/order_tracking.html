@@ -1,46 +1,164 @@
-<h1>Track Your Order</h1>
 
-<h2>Order {{ order.order_number }}</h2>
+{% load static %}
 
-<p>
-    Date placed: {{ order.created_at|date:"d M Y, H:i" }}
-</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track the progress of your restaurant order.">
+    <meta name="theme-color" content="#163f2e">
 
-<h3>Order Progress</h3>
+    <title>Track Order | Restaurant</title>
 
-<p>Current Status: {{ order.get_order_status_display }}</p>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 
-{% if order.order_status == "pending" %}
-    <p>Your order has been received and is awaiting preparation.</p>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
 
-{% elif order.order_status == "preparing" %}
-    <p>Your order is being prepared.</p>
+<body>
 
-{% elif order.order_status == "ready" %}
-    <p>Your order is ready for collection!</p>
+    <header class="navbar">
+        <div class="container navbar-content">
 
-{% elif order.order_status == "collected" %}
-    <p>Your order has been collected. Thank you!</p>
+            <a href="{% url 'menu_list' %}" class="logo">
+                Restaurant<span>.</span>
+            </a>
 
-{% elif order.order_status == "cancelled" %}
-    <p>This order has been cancelled.</p>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="{% url 'menu_list' %}">Our Menu</a>
+                <a href="{% url 'order_history' %}">My Orders</a>
+                <a href="{% url 'notification_list' %}">Notifications</a>
+                <a href="{% url 'cart_detail' %}" class="cart-link">
+                    My Cart
+                </a>
+            </nav>
 
-{% elif order.order_status == "rejected" %}
-    <p>Unfortunately, the restaurant could not accept this order.</p>
-{% endif %}
+        </div>
+    </header>
 
-<h3>Payment</h3>
 
-<p>Payment Status: {{ order.payment_status|title }}</p>
+    <main class="order-tracking-page">
+        <div class="container">
 
-<h3>Items Ordered</h3>
+            <section class="tracking-header">
+                <p class="section-label">ORDER UPDATES</p>
+                <h1>Track Your Order</h1>
+                <p>Follow your order's progress until it's ready for collection.</p>
+            </section>
 
-{% for item in order.items.all %}
-    <p>
-        {{ item.menu_item.name }}
-        × {{ item.quantity }}
-        — R{{ item.get_subtotal }}
-    </p>
-{% endfor %}
 
-<a href="{% url 'order_history' %}">Back to My Orders</a>
+            <section class="tracking-order-card">
+
+                <div class="tracking-order-header">
+                    <div>
+                        <p class="tracking-reference-label">ORDER NUMBER</p>
+                        <h2>{{ order.order_number }}</h2>
+                    </div>
+
+                    <div class="tracking-date">
+                        <span>Date Placed</span>
+                        <strong>
+                            {{ order.created_at|date:"d M Y, H:i" }}
+                        </strong>
+                    </div>
+                </div>
+
+
+                <div class="tracking-status-section">
+                    <h3>Order Progress</h3>
+
+                    <div class="tracking-current-status">
+                        <span class="tracking-status-dot"></span>
+
+                        <strong>{{ order.get_order_status_display }}</strong>
+                    </div>
+
+
+                    {% if order.order_status == "pending" %}
+                        <p class="tracking-status-message">
+                            Your order has been received and is awaiting preparation.
+                        </p>
+
+                    {% elif order.order_status == "preparing" %}
+                        <p class="tracking-status-message">
+                            Your order is being prepared.
+                        </p>
+
+                    {% elif order.order_status == "ready" %}
+                        <p class="tracking-status-message">
+                            Your order is ready for collection!
+                        </p>
+
+                    {% elif order.order_status == "collected" %}
+                        <p class="tracking-status-message">
+                            Your order has been collected. Thank you!
+                        </p>
+
+                    {% elif order.order_status == "cancelled" %}
+                        <p class="tracking-status-message tracking-status-negative">
+                            This order has been cancelled.
+                        </p>
+
+                    {% elif order.order_status == "rejected" %}
+                        <p class="tracking-status-message tracking-status-negative">
+                            Unfortunately, the restaurant could not accept this order.
+                        </p>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="tracking-payment-section">
+                    <h3>Payment</h3>
+
+                    <div class="tracking-payment-row">
+                        <span>Payment Status</span>
+                        <strong>{{ order.payment_status|title }}</strong>
+                    </div>
+                </div>
+
+
+                <div class="tracking-items-section">
+                    <h3>Items Ordered</h3>
+
+                    {% for item in order.items.all %}
+                        <div class="tracking-item-row">
+                            <span>
+                                {{ item.menu_item.name }}
+                                × {{ item.quantity }}
+                            </span>
+
+                            <strong>R{{ item.get_subtotal }}</strong>
+                        </div>
+                    {% endfor %}
+                </div>
+
+
+                <div class="tracking-actions">
+                    <a href="{% url 'order_history' %}" class="tracking-back-button">
+                        Back to My Orders
+                    </a>
+
+                    <a href="{% url 'menu_list' %}" class="tracking-menu-link">
+                        Browse Menu
+                    </a>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+
+    <footer class="footer">
+        <div class="container">
+            <p>Fresh food, made with care.</p>
+            <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

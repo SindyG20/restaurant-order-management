@@ -18,4 +18,9 @@ urlpatterns = [
     views.paystack_webhook,
     name="paystack_webhook"
     ),
+    path(
+    "retry/<int:payment_id>/",
+    views.retry_paystack_payment,
+    name="retry_paystack_payment"
+),
 ]

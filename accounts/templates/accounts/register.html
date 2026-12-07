@@ -1,22 +1,113 @@
+
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Customer Registration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create your restaurant customer account.">
+    <meta name="theme-color" content="#163f2e">
+
+    <title>Create Account | Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
 
-    <h1>Create Your Account</h1>
+<body class="auth-page">
 
-    <form method="POST">
-        {% csrf_token %}
+    <header class="navbar">
+        <div class="container navbar-content">
 
-        {{ form.errors }}
+            <a href="{% url 'menu_list' %}" class="logo">
+                Restaurant<span>.</span>
+            </a>
 
-        {{ form.as_p }}
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="{% url 'menu_list' %}">Our Menu</a>
+                <a href="{% url 'cart_detail' %}" class="cart-link">
+                    My Cart
+                </a>
+            </nav>
 
-        <button type="submit">Register</button>
-    </form>
+        </div>
+    </header>
+
+
+    <main class="auth-main">
+        <div class="container">
+
+            <section class="auth-card">
+
+                <div class="auth-heading">
+                    <p class="section-label">JOIN US</p>
+                    <h1>Create Your Account</h1>
+                    <p>
+                        Register to place orders and keep track of your purchases.
+                    </p>
+                </div>
+
+
+                <form method="POST" class="auth-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="auth-error-message">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="auth-field">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <div class="auth-help-text">
+                                    {{ field.help_text|safe }}
+                                </div>
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <div class="auth-field-error">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="auth-submit-button">
+                        Create Account
+                    </button>
+                </form>
+
+
+                <div class="auth-footer">
+                    <p>
+                        Already have an account?
+                        <a href="{% url 'login' %}">Login here</a>
+                    </p>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+
+    <footer class="footer">
+        <div class="container">
+            <p>Fresh food, made with care.</p>
+            <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
+        </div>
+    </footer>
 
 </body>
 </html>

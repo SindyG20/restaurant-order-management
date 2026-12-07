@@ -7,6 +7,7 @@ from django.contrib import messages
 from payments.models import Payment
 from owner.models import OnlineOrderingSetting
 from notifications.models import Notification
+from django.db import transaction
 
 def notify_customer_order_update(order):
 
@@ -149,11 +150,13 @@ def mark_payment_received(request, order_id):
         )
         return redirect("staff_dashboard")
 
-    payment.payment_status = Payment.PaymentStatus.SUCCESSFUL
-    payment.save(update_fields=["payment_status", "updated_at"])
+    with transaction.atomic():
 
-    order.payment_status = Payment.PaymentStatus.SUCCESSFUL
-    order.save(update_fields=["payment_status"])
+        payment.payment_status = Payment.PaymentStatus.SUCCESSFUL
+        payment.save(update_fields=["payment_status", "updated_at"])
+
+        order.payment_status = Payment.PaymentStatus.SUCCESSFUL
+        order.save(update_fields=["payment_status"])
 
     messages.success(
         request,

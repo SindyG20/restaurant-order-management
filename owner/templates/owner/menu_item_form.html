@@ -1,24 +1,74 @@
+
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{{ page_title }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#163f2e">
+
+    <title>{{ page_title }} | Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
 
-    <h1>{{ page_title }}</h1>
+<body class="menu-item-form-page">
 
-    <form method="POST">
-        {% csrf_token %}
+    <header class="navbar">
+        <div class="container navbar-content">
 
-        {{ form.as_p }}
+            <a href="{% url 'owner_dashboard' %}" class="logo">
+                Restaurant<span>.</span>
+            </a>
 
-        <button type="submit">Save Menu Item</button>
-    </form>
+            <nav class="nav-links">
+                <a href="{% url 'owner_dashboard' %}">Dashboard</a>
+                <a href="{% url 'manage_menu' %}">Manage Menu</a>
+                <a href="{% url 'manage_staff' %}">Manage Staff</a>
+            </nav>
 
-    <p>
-        <a href="{% url 'manage_menu' %}">Back to Menu Management</a>
-    </p>
+        </div>
+    </header>
+
+    <main class="container menu-item-form-main">
+
+        <section class="menu-item-form-heading">
+            <p class="section-label">Menu Management</p>
+            <h1>{{ page_title }}</h1>
+            <p>Add or update the items available to your customers.</p>
+        </section>
+
+        <section class="menu-item-form-card">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="menu-item-form-submit">
+                    Save Menu Item
+                </button>
+            </form>
+
+        </section>
+
+        <a href="{% url 'manage_menu' %}" class="menu-item-form-back">
+            ← Back to Menu Management
+        </a>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Fresh food, made with care.</p>
+            <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
+        </div>
+    </footer>
 
 </body>
 </html>

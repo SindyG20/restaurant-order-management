@@ -1,81 +1,172 @@
+
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>My Notifications</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View your restaurant order notifications.">
+    <meta name="theme-color" content="#163f2e">
+
+    <title>My Notifications | Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body data-latest-notification-id="{{ notifications.0.id|default:'' }}">
 
-    <h1>My Notifications</h1>
+    <header class="navbar">
+        <div class="container navbar-content">
 
-    <div id="notifications-list"></div>
+            <a href="{% url 'menu_list' %}" class="logo">
+                Restaurant<span>.</span>
+            </a>
 
-    {% for notification in notifications %}
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="{% url 'menu_list' %}">Our Menu</a>
+                <a href="{% url 'order_history' %}">My Orders</a>
+                <a href="{% url 'cart_detail' %}" class="cart-link">
+                    My Cart
+                </a>
+            </nav>
 
-        <div>
-            <h3>{{ notification.title }}</h3>
+        </div>
+    </header>
 
-            <p>{{ notification.message }}</p>
 
-            <p>
-                Order: {{ notification.order.order_number }}
-            </p>
+    <main class="notifications-page">
+        <div class="container">
 
-            <small>
-                {{ notification.created_at }}
-            </small>
+            <section class="notifications-header">
+                <p class="section-label">STAY UPDATED</p>
+                <h1>My Notifications</h1>
+                <p>
+                    Keep up with the latest updates about your orders.
+                </p>
+            </section>
 
-            {% if not notification.is_read %}
-                <strong>New</strong>
 
-                <form method="POST" action="{% url 'mark_as_read' notification.id %}">
-                    {% csrf_token %}
-                    <button type="submit">Mark as Read</button>
-                </form>
-           {% else %}
-               <small>Read</small>
-           {% endif %}
-        
+            <div id="notifications-list" class="notifications-list">
 
-        <hr>
+                {% for notification in notifications %}
 
-    {% empty %}
+                    <article class="notification-card {% if not notification.is_read %}unread-notification{% endif %}">
 
-        <p>You have no notifications yet.</p>
+                        <div class="notification-card-header">
+                            <div class="notification-title-group">
+                                <span class="notification-icon">
+                                    {% if notification.notification_type == "new_order" %}
+                                        +
+                                    {% else %}
+                                        ✓
+                                    {% endif %}
+                                </span>
 
-    {% endfor %}
+                                <h2>{{ notification.title }}</h2>
+                            </div>
 
-    </div>
+                            {% if not notification.is_read %}
+                                <span class="notification-new-badge">New</span>
+                            {% else %}
+                                <span class="notification-read-label">Read</span>
+                            {% endif %}
+                        </div>
+
+
+                        <p class="notification-message">
+                            {{ notification.message }}
+                        </p>
+
+                        <div class="notification-order-reference">
+                            <span>Order</span>
+                            <strong>{{ notification.order.order_number }}</strong>
+                        </div>
+
+                        <div class="notification-card-footer">
+                            <small>
+                                {{ notification.created_at|date:"d M Y, H:i" }}
+                            </small>
+
+                            {% if not notification.is_read %}
+                                <form method="POST" action="{% url 'mark_as_read' notification.id %}">
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="mark-read-button">
+                                        Mark as Read
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <section class="notifications-empty">
+                        <div class="notifications-empty-icon">✓</div>
+
+                        <h2>You're All Caught Up</h2>
+
+                        <p>
+                            You have no notifications yet.
+                            We'll let you know when there's an update about your orders.
+                        </p>
+
+                        <a href="{% url 'menu_list' %}" class="notifications-menu-button">
+                            Browse Menu
+                        </a>
+                    </section>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+    </main>
+
+
+    <footer class="footer">
+        <div class="container">
+            <p>Fresh food, made with care.</p>
+            <p>&copy; {% now "Y" %} Restaurant. All rights reserved.</p>
+        </div>
+    </footer>
+
 
     <script>
-    let latestNotificationId = document.body.dataset.latestNotificationId;
+        let latestNotificationId = document.body.dataset.latestNotificationId;
 
-    async function checkForNewNotifications() {
-        try {
-            const response = await fetch("{% url 'notification_updates' %}");
+        async function checkForNewNotifications() {
+            try {
+                const response = await fetch("{% url 'notification_updates' %}");
 
-            if (!response.ok) {
-                return;
-            }
-
-            const data = await response.json();
-
-            if (data.notifications.length > 0) {
-                const newestId = data.notifications[0].id;
-
-                if (String(newestId) !== String(latestNotificationId)) {
-                    latestNotificationId = String(newestId);
-                    window.location.reload();
+                if (!response.ok) {
+                    return;
                 }
+
+                const data = await response.json();
+
+                if (data.notifications.length > 0) {
+                    const newestId = data.notifications[0].id;
+
+                    if (String(newestId) !== String(latestNotificationId)) {
+                        latestNotificationId = String(newestId);
+                        window.location.reload();
+                    }
+                }
+
+            } catch (error) {
+                console.error("Could not check for notifications:", error);
             }
-
-        } catch (error) {
-            console.error("Could not check for notifications:", error);
         }
-    }
 
-    setInterval(checkForNewNotifications, 5000);
-</script>
+        setInterval(checkForNewNotifications, 5000);
+    </script>
 
 </body>
 </html>

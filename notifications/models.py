@@ -34,6 +34,16 @@ class Notification(models.Model):
     is_read = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    #Prevents duplicate new-order notifications at database level.
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["recipient", "order"],
+                condition=models.Q(notification_type="new_order"),
+                name="unique_new_order_notification"
+            )
+        ]
 
     def __str__(self):
         return f"{self.title} - {self.recipient.username}"
