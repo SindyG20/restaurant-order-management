@@ -25,6 +25,11 @@
             <a href="{% url 'manage_menu' %}">Manage Menu</a>
             <a href="{% url 'manage_staff' %}">Manage Staff</a>
             <a href="{% url 'menu_list' %}">View Menu</a>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="nav-logout-button">
+                    Logout
+                </button>
         </nav>
     </div>
 </header>

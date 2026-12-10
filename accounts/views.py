@@ -6,10 +6,9 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import CustomerRegistrationForm
 
-
 def customer_logout(request):
     logout(request)
-    return redirect("login")
+    return redirect("menu_list")
 
 def register(request):
 

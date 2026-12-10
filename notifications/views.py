@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 
 
+
 @login_required(login_url="login")
 def notification_list(request):
 
@@ -21,13 +22,19 @@ def notification_list(request):
         "order"
     ).order_by("-created_at")
 
+    is_owner = request.user.groups.filter(name="Owner").exists()
+    is_staff = request.user.groups.filter(name="Online Staff").exists()
+
     return render(
         request,
         "notifications/notification_list.html",
         {
-            "notifications": notifications
+            "notifications": notifications,
+            "is_owner": is_owner,
+            "is_staff": is_staff,
         }
     )
+
     
 @login_required(login_url="login")
 @require_POST

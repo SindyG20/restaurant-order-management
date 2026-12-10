@@ -40,6 +40,7 @@ def notify_customer_order_update(order):
     )
 
 
+
 @login_required(login_url="login")
 def dashboard(request):
 
@@ -52,26 +53,57 @@ def dashboard(request):
             "You do not have permission to access this dashboard."
         )
 
-    orders = Order.objects.select_related(
-        "customer"
-    ).prefetch_related(
-        "items__menu_item",
-        "payments"
-    ).order_by("-created_at")
+    orders = list(
+        Order.objects.select_related(
+            "customer"
+        ).prefetch_related(
+            "items__menu_item",
+            "payments"
+        ).order_by("-created_at")
+    )
 
     for order in orders:
         order.total_amount = sum(
             item.get_subtotal() for item in order.items.all()
         )
-        
+
+    order_sections = [
+        {
+            "title": "Pending Orders",
+            "orders": [o for o in orders if o.order_status == "pending"],
+        },
+        {
+            "title": "Preparing Orders",
+            "orders": [o for o in orders if o.order_status == "preparing"],
+        },
+        {
+            "title": "Ready for Collection",
+            "orders": [o for o in orders if o.order_status == "ready"],
+        },
+        {
+            "title": "Collected Orders",
+            "orders": [o for o in orders if o.order_status == "collected"],
+        },
+        {
+            "title": "Cancelled / Rejected Orders",
+            "orders": [
+                o for o in orders
+                if o.order_status in ["cancelled", "rejected"]
+            ],
+        },
+    ]
+
     ordering_setting, created = OnlineOrderingSetting.objects.get_or_create(
         pk=1,
-        defaults={"is_accepting_orders": True})
-    
+        defaults={"is_accepting_orders": True}
+    )
+
     return render(request, "staff/dashboard.html", {
-        "orders": orders,
-        "ordering_setting": ordering_setting})
-    
+        "order_sections": order_sections,
+        "ordering_setting": ordering_setting,
+        "total_orders": len(orders),
+    })
+
 
 @login_required(login_url="login")
 @require_POST

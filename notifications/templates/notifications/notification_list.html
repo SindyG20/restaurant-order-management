@@ -27,13 +27,40 @@
                 Restaurant<span>.</span>
             </a>
 
+            
             <nav class="nav-links" aria-label="Main navigation">
-                <a href="{% url 'menu_list' %}">Our Menu</a>
-                <a href="{% url 'order_history' %}">My Orders</a>
-                <a href="{% url 'cart_detail' %}" class="cart-link">
-                    My Cart
-                </a>
+
+              {% if is_owner %}
+
+                 <a href="{% url 'owner_dashboard' %}">Dashboard</a>
+                 <a href="{% url 'manage_menu' %}">Manage Menu</a>
+                 <a href="{% url 'manage_staff' %}">Manage Staff</a>
+                 <a href="{% url 'menu_list' %}">View Menu</a>
+
+              {% elif is_staff %}
+
+                 <a href="{% url 'staff_dashboard' %}">Dashboard</a>
+                 
+
+              {% else %}
+
+                 <a href="{% url 'menu_list' %}">Our Menu</a>
+                 <a href="{% url 'order_history' %}">My Orders</a>
+                 <a href="{% url 'cart_detail' %}" class="cart-link">
+                       My Cart
+                   </a>
+
+              {% endif %}
+
+                 <form method="POST" action="{% url 'logout' %}">
+                     {% csrf_token %}
+                     <button type="submit" class="nav-logout-button">
+                        Logout
+                     </button>
+                 </form>
+
             </nav>
+
 
         </div>
     </header>

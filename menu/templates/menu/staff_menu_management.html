@@ -1,0 +1,106 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Menu Management</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container staff-menu-nav">
+            <a href="{% url 'staff_dashboard' %}" class="logo">
+                Restaurant
+            </a>
+
+            <div class="staff-menu-nav-links">
+                
+                <a href="{% url 'notification_list' %}">Notifications</a>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="staff-menu-logout">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container staff-menu-page">
+
+        <div class="staff-menu-heading">
+            <div>
+                <p class="staff-menu-eyebrow">STAFF PORTAL</p>
+                <h1>Menu Management</h1>
+                <p>Manage which menu items are available for online orders.</p>
+            </div>
+
+            <a href="{% url 'staff_dashboard' %}" class="staff-menu-back">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <section class="staff-menu-list">
+
+            {% for item in menu_items %}
+                <article class="staff-menu-item">
+
+                    <div class="staff-menu-item-info">
+                        <span class="staff-menu-category">
+                            {{ item.item_type|title }}
+                        </span>
+
+                        <h2>{{ item.name }}</h2>
+
+                        <p>{{ item.description }}</p>
+
+                        <strong>R{{ item.price }}</strong>
+                    </div>
+
+                    <div class="staff-menu-item-action">
+
+                        {% if item.is_available %}
+                            <span class="staff-menu-status available">
+                                Available
+                            </span>
+                        {% else %}
+                            <span class="staff-menu-status unavailable">
+                                Unavailable
+                            </span>
+                        {% endif %}
+
+                        <form method="POST"
+                              action="{% url 'toggle_menu_item_availability' item.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="staff-menu-toggle {% if item.is_available %}make-unavailable{% else %}make-available{% endif %}">
+                                {% if item.is_available %}
+                                    Mark Unavailable
+                                {% else %}
+                                    Mark Available
+                                {% endif %}
+                            </button>
+                        </form>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+                <div class="staff-menu-empty">
+                    <h2>No menu items found</h2>
+                    <p>There are currently no items in the menu.</p>
+                </div>
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

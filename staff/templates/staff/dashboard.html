@@ -23,7 +23,16 @@
 
         <nav class="nav-links" aria-label="Staff navigation">
             <a href="{% url 'notification_list' %}">My Notifications</a>
-            <a href="{% url 'menu_list' %}">View Menu</a>
+            <a href="{% url 'staff_menu_management' %}">
+                  Menu Management
+            </a>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="nav-logout-button">
+                    Logout
+                </button>
+            </form>
         </nav>
     </div>
 </header>
@@ -80,17 +89,28 @@
             <div class="staff-section-heading">
                 <div>
                     <p class="section-label">ORDER MANAGEMENT</p>
-                    <h2>Incoming Orders</h2>
+                    <h2>Orders by Status</h2>
                 </div>
 
                 <span class="staff-order-count">
-                    {{ orders|length }} orders
+                    {{ total_orders }} orders
                 </span>
             </div>
 
             <div class="staff-orders-list">
 
-                {% for order in orders %}
+            {% for section in order_sections %}
+
+                 <section class="staff-order-group">
+
+                      <div class="staff-section-heading">
+                        <h3>{{ section.title }}</h3>
+                        <span>{{ section.orders|length }} orders</span>
+                      </div>
+
+                      <div class="staff-orders-list">
+
+                        {% for order in section.orders %}
 
                     <article class="staff-order-card">
 
@@ -202,11 +222,15 @@
                 {% empty %}
 
                     <div class="staff-orders-empty">
-                        <h3>No orders yet</h3>
-                        <p>New online orders will appear here.</p>
+                        <p>No orders in this section.</p>
                     </div>
 
                 {% endfor %}
+
+                     </div>
+                </section>
+
+               {% endfor %}
 
             </div>
         </section>
