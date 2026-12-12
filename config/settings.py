@@ -31,8 +31,12 @@ PAYSTACK_CALLBACK_URL = os.getenv("PAYSTACK_CALLBACK_URL")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-tal!*f6s8n(a^awfgyy=*ctk1wq4w!y^v-5ynz%n8-mbb4*)84'
+#DJANGO Secret Key from environment variable
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+
+if not SECRET_KEY:
+    raise ValueError("DJANGO_SECRET_KEY is not set in the environment.")
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -50,6 +54,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     
+    'storages',
+    
     'orders',
     'menu',
     'payments',
@@ -59,6 +65,7 @@ INSTALLED_APPS = [
     'staff',
     'owner',
     'notifications',
+    
 ]
 
 MIDDLEWARE = [
@@ -156,3 +163,27 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+#Storage for the images
+# Supabase Storage
+
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+AWS_ACCESS_KEY_ID = os.getenv("SUPABASE_S3_ACCESS_KEY")
+AWS_SECRET_ACCESS_KEY = os.getenv("SUPABASE_S3_SECRET_KEY")
+AWS_STORAGE_BUCKET_NAME = "menu-images"
+AWS_S3_ENDPOINT_URL = os.getenv("SUPABASE_S3_ENDPOINT")
+AWS_S3_REGION_NAME = os.getenv("SUPABASE_S3_REGION")
+AWS_S3_ADDRESSING_STYLE = "path"
+AWS_DEFAULT_ACL = None
+AWS_QUERYSTRING_AUTH = False
+AWS_S3_FILE_OVERWRITE = False
+AWS_S3_CUSTOM_DOMAIN = os.getenv("SUPABASE_PUBLIC_STORAGE_DOMAIN")
+AWS_LOCATION = ""

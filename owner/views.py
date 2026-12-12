@@ -125,8 +125,8 @@ def add_menu_item(request):
         )
 
     if request.method == "POST":
-        form = MenuItemForm(request.POST)
-
+        form = MenuItemForm(request.POST, request.FILES)
+        
         if form.is_valid():
             form.save()
             messages.success(request, "Menu item added successfully.")
@@ -151,7 +151,7 @@ def edit_menu_item(request, item_id):
     menu_item = get_object_or_404(MenuItem, id=item_id)
 
     if request.method == "POST":
-        form = MenuItemForm(request.POST, instance=menu_item)
+        form = MenuItemForm(request.POST, request.FILES, instance=menu_item)
 
         if form.is_valid():
             form.save()

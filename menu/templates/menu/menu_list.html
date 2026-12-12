@@ -141,6 +141,13 @@
 
                             <article class="menu-card">
 
+                                {% if item.image %}
+                                    <img src="{{ item.image.url }}"
+                                         alt="{{ item.name }}"
+                                         width="100%"
+                                         height="190">
+                               {% endif %}
+
                                 <div class="menu-card-content">
 
                                     <span class="item-category">
@@ -173,7 +180,7 @@
                                             </form>
 
                                         {% endif %}
-                            
+                                        
 
                                     </div>
 

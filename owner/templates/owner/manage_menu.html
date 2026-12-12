@@ -57,6 +57,16 @@
 
                     <article class="manage-menu-card">
 
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}"
+                                 alt="{{ item.name }}"
+                               class="manage-menu-item-image">
+                        {% else %}
+                            <div class="manage-menu-item-image-placeholder">
+                              No image uploaded
+                            </div>
+                        {% endif %}
+
                         <div class="manage-menu-card-header">
                             <span class="manage-menu-category">
                                 {{ item.item_type|title }}

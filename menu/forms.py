@@ -20,5 +20,6 @@ class MenuItemForm(forms.ModelForm):
             "description",
             "item_type",
             "price",
+            "image",
             "is_available"
         ]

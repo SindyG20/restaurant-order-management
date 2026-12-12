@@ -71,13 +71,19 @@
 
                         {% for cart_item in cart_items %}
 
-                            <article class="cart-item-card">
+                           <article class="cart-item-card">
 
-                                <div class="cart-item-details">
+                               {% if cart_item.item.image %}
+                                   <img src="{{ cart_item.item.image.url }}"
+                                        alt="{{ cart_item.item.name }}"
+                                        class="cart-item-image">
+                               {% else %}
+                                   <div class="cart-item-image-placeholder">
+                                      No image
+                                   </div>
+                               {% endif %}
 
-                                    <span class="item-category">
-                                        {{ cart_item.item.get_item_type_display }}
-                                    </span>
+                               <div class="cart-item-details">
 
                                     <h2>{{ cart_item.item.name }}</h2>
 

@@ -45,7 +45,7 @@
 
         <section class="menu-item-form-card">
 
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
 
                 {{ form.as_p }}

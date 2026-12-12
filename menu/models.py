@@ -21,6 +21,12 @@ class MenuItem(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(0)]
     )
+    
+    image = models.ImageField(
+    upload_to="menu_items/",
+    blank=True,
+    null=True
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
