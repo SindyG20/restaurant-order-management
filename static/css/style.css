@@ -3258,6 +3258,24 @@ button {
    OWNER MENU MANAGEMENT
 ============================== */
 
+.manage-menu-item-image,
+.manage-menu-item-image-placeholder {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.manage-menu-item-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-tint);
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
 .manage-menu-page {
     padding: 55px 0 80px;
 }
